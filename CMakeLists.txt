@@ -59,7 +59,9 @@ target_compile_definitions(example-whitflash PUBLIC UNICODE)
 # target_link_libraries(example-whitflash PUBLIC Winmm)
 target_compile_features(example-whitflash PUBLIC cxx_std_23)
 
-add_executable(try-create-perfect-dark-windows WIN32 src/try-create-perfect-dark-windows.cpp)
+add_executable(try-create-perfect-dark-windows WIN32 src/try-create-perfect-dark-windows.cpp
+    src/demo.manifest
+)
 target_compile_definitions(try-create-perfect-dark-windows PUBLIC UNICODE)
 # target_link_libraries(try-create-perfect-dark-windows PUBLIC Winmm)
 target_compile_features(try-create-perfect-dark-windows PUBLIC cxx_std_23)

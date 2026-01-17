@@ -17,6 +17,30 @@ VOID OnPaint(HDC &hdc) {
 
 LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
+        case WM_CREATE: {
+            {
+                // printf("WM_CREATE\n");
+                // /**
+                //  * FINALLY SOMETHING WORKS!!!
+                //  */
+                // auto gwlIdx = GWL_EXSTYLE;
+                // auto nStyle = ::GetWindowLongPtrW(hWnd, gwlIdx);
+                // auto dwFlag = WS_EX_COMPOSITED;
+                // if (const bool hasFlag = (nStyle & dwFlag) == dwFlag; true != hasFlag) {
+                //     nStyle ^= dwFlag;
+                //     ::SetWindowLongPtrW(hWnd, gwlIdx, nStyle);
+                //     return TRUE;
+                // }
+
+                /**
+                 * This in darkmodelib has effect, make the content not 'transparent for a while'
+                 * But here no effect...?
+                 *
+                 * OHHH! If I set WS_EX_COMPOSITED on CreateWindowEx, this works!! and the above one seems unnecessary
+                 */
+                ::SetWindowPos(hWnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+            }
+        } break;
         case WM_PAINT: {
             // // Sleep(1000);
             // auto ps = PAINTSTRUCT{};
@@ -57,45 +81,46 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
             //     }
             // }
 
-            {
-                PAINTSTRUCT ps;
-                HDC hdc = BeginPaint(hWnd, &ps);
+            // {
+            //     PAINTSTRUCT ps;
+            //     HDC hdc = BeginPaint(hWnd, &ps);
 
-                RECT rc;
-                GetClientRect(hWnd, &rc);
-                int width = rc.right - rc.left;
-                int height = rc.bottom - rc.top;
+            //     RECT rc;
+            //     GetClientRect(hWnd, &rc);
+            //     int width = rc.right - rc.left;
+            //     int height = rc.bottom - rc.top;
 
-                // 1. Create memory DC
-                HDC memDC = CreateCompatibleDC(hdc);
+            //     // 1. Create memory DC
+            //     HDC memDC = CreateCompatibleDC(hdc);
 
-                // 2. Create bitmap for back buffer
-                HBITMAP memBmp = CreateCompatibleBitmap(hdc, width, height);
-                HBITMAP oldBmp = (HBITMAP)SelectObject(memDC, memBmp);
+            //     // 2. Create bitmap for back buffer
+            //     HBITMAP memBmp = CreateCompatibleBitmap(hdc, width, height);
+            //     HBITMAP oldBmp = (HBITMAP)SelectObject(memDC, memBmp);
 
-                // 3. Fill background (blue)
-                HBRUSH blueBrush = CreateSolidBrush(RGB(0, 0, 255));
-                // FillRect(memDC, &rc, blueBrush);
-                DeleteObject(blueBrush);
+            //     // 3. Fill background (blue)
+            //     HBRUSH blueBrush = CreateSolidBrush(RGB(0, 0, 255));
+            //     // FillRect(memDC, &rc, blueBrush);
+            //     DeleteObject(blueBrush);
 
-                // ---- draw other stuff here into memDC ----
-                // TextOut, BitBlt, StretchBlt, etc.
+            //     // ---- draw other stuff here into memDC ----
+            //     // TextOut, BitBlt, StretchBlt, etc.
 
-                // 4. Blit to screen in ONE operation
-                BitBlt(hdc, 0, 0, width, height, memDC, 0, 0, SRCCOPY);
+            //     // 4. Blit to screen in ONE operation
+            //     BitBlt(hdc, 0, 0, width, height, memDC, 0, 0, SRCCOPY);
 
-                // 5. Cleanup
-                SelectObject(memDC, oldBmp);
-                DeleteObject(memBmp);
-                DeleteDC(memDC);
+            //     // 5. Cleanup
+            //     SelectObject(memDC, oldBmp);
+            //     DeleteObject(memBmp);
+            //     DeleteDC(memDC);
 
-                EndPaint(hWnd, &ps);
-            }
-            return 0;
+            //     EndPaint(hWnd, &ps);
+            // }
+            // return 0;
+            return DefWindowProc(hWnd, message, wParam, lParam);
         }
         case WM_ERASEBKGND: {
             // Sleep(1000);
-            printf("WM_ERASEBKGND\n");
+            // printf("WM_ERASEBKGND\n");
             // return 1;
             return DefWindowProc(hWnd, message, wParam, lParam);
         }
@@ -105,7 +130,6 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         default: {
             // Sleep(100);
             // printf("WindowProc: Unknown Message: 0x%X \n", message);
-            (void)0;
         }
     }
     return DefWindowProc(hWnd, message, wParam, lParam);
@@ -135,32 +159,36 @@ int wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
         // .hbrBackground = NULL,
         // .hbrBackground = (HBRUSH)GetStockObject(BLACK_PEN),
         // .hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH),
-        // .hbrBackground = (HBRUSH)CreateSolidBrush(RGB(0, 0, 0)),
+        .hbrBackground = (HBRUSH)CreateSolidBrush(RGB(0, 0, 0)),
         // .hbrBackground = CreateSolidBrush(RGB(0, 0, 255)),
 
-        .lpszClassName = L"RawImageWindow",
+        .lpszClassName = L"RawImageWindowf",
     };
     RegisterClass(&wc);
 
     // Step 2: Create the Window
     auto hwnd = CreateWindowEx(
-        0,     // Extended styles
+        /**
+         * !!!!!!!!!!!!!!! THIS !!!!!!!!!!!!!!!!!!
+         */
+        WS_EX_COMPOSITED,  // Extended styles
         wc.lpszClassName,  // Window class name
         L"Raw RGBA Image", // Window title
         // WS_POPUP,          // Window style
         // WS_POPUPWINDOW,          // Window style
-        WS_OVERLAPPEDWINDOW,          // Window style
-        CW_USEDEFAULT, CW_USEDEFAULT, // Position
-        800, 600,                     // Size (width, height)
-        NULL,                         // Parent window
-        NULL,                         // Menu
-        wc.hInstance,                 // Instance handle
-        NULL                          // Additional parameters
+        WS_OVERLAPPEDWINDOW, // Window style
+        CW_USEDEFAULT, 0,    // Position
+        1600, 900,           // Size (width, height)
+        NULL,                // Parent window
+        NULL,                // Menu
+        wc.hInstance,        // Instance handle
+        NULL                 // Additional parameters
     );
 
     if (hwnd == NULL) {
         return 0;
     }
+
     // SetLayeredWindowAttributes(hwnd, RGB(255, 0, 0), 0, LWA_COLORKEY);
 
     // This makes all pixels that are pure blue (0, 0, 255) transparent
@@ -189,23 +217,23 @@ int wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
 
 
     // Step 3: Create a Memory Device Context and DIB Section
-    auto hdcWindow = GetDC(hwnd);
+    // auto hdcWindow = GetDC(hwnd);
 
-    // Define the image size (let's assume 800x600 for this example)
-    auto width = 800;
-    auto height = 600;
+    // // Define the image size (let's assume 800x600 for this example)
+    // auto width = 800;
+    // auto height = 600;
 
-    // Create a DIB section for raw RGBA data (32bpp, 4 bytes per pixel)
-    auto bmi = BITMAPINFO{
-        .bmiHeader = {
-            .biSize = sizeof(BITMAPINFOHEADER),
-            .biWidth = width,
-            .biHeight = -height, // Negative height to get top-down bitmap
-            .biPlanes = 1,
-            .biBitCount = 32, // 32bpp for RGBA
-            .biCompression = BI_RGB,
-        }
-    };
+    // // Create a DIB section for raw RGBA data (32bpp, 4 bytes per pixel)
+    // auto bmi = BITMAPINFO{
+    //     .bmiHeader = {
+    //         .biSize = sizeof(BITMAPINFOHEADER),
+    //         .biWidth = width,
+    //         .biHeight = -height, // Negative height to get top-down bitmap
+    //         .biPlanes = 1,
+    //         .biBitCount = 32, // 32bpp for RGBA
+    //         .biCompression = BI_RGB,
+    //     }
+    // };
 
     // void *pBits = NULL;
     // HBITMAP hBitmap = CreateDIBSection(hdcWindow, &bmi, DIB_RGB_COLORS, &pBits, NULL, 0);
@@ -228,10 +256,24 @@ int wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
 
     // Step 6: Show the Window
     // Sleep(1000);
-    printf("ShowWindow\n");
+    // printf("ShowWindow\n");
     // ShowWindow(hwnd, SW_SHOW);
     // ShowWindow(hwnd, SW_HIDE);
     // Sleep(1000);
+
+
+
+
+    // Sleep(1000);
+    // printf("UpdateWindow\n");
+    // InvalidateRect(hwnd, NULL, FALSE);
+    ShowWindow(hwnd, SW_SHOW);
+    UpdateWindow(hwnd);
+    {
+        // BOOL cloak = FALSE;
+        // ::DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, &cloak, sizeof(cloak));
+    }
+
 
 
     // {
@@ -243,17 +285,6 @@ int wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
     //     ::FillRect(hdc, &rect, (HBRUSH)CreateSolidBrush(RGB(100, 0, 0)));
     //     ::ReleaseDC(hwnd, hdc);
     // }
-
-
-    // Sleep(1000);
-    printf("UpdateWindow\n");
-    // InvalidateRect(hwnd, NULL, FALSE);
-    ShowWindow(hwnd, SW_SHOW);
-    UpdateWindow(hwnd);
-    {
-        BOOL cloak = FALSE;
-        // ::DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, &cloak, sizeof(cloak));
-    }
 
     // Step 7: Run the Message Loop
     auto msg = MSG{};
