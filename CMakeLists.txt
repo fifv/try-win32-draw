@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.10.0)
 project(try-draw-window VERSION 0.1.0 LANGUAGES C CXX)
 
+set(CMAKE_CXX_STANDARD 26)
+
+
 add_executable(try-draw-window src/try-draw-window.cpp)
 target_compile_definitions(try-draw-window PUBLIC UNICODE)
 target_compile_features(try-draw-window PUBLIC cxx_std_23)
@@ -53,6 +56,10 @@ add_executable(try-tray WIN32 src/try-tray/try-tray.cpp src/try-tray/try-tray.rc
 target_compile_definitions(try-tray PUBLIC UNICODE)
 # target_link_libraries(try-tray PUBLIC Winmm)
 target_compile_features(try-tray PUBLIC cxx_std_23)
+
+add_executable(try-dwm src/try-dwm.cpp)
+target_compile_definitions(try-dwm PUBLIC UNICODE)
+target_compile_features(try-dwm PUBLIC cxx_std_23)
 
 add_executable(example-whitflash WIN32 src/example-whitflash.cpp)
 target_compile_definitions(example-whitflash PUBLIC UNICODE)
