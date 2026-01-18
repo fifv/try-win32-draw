@@ -37,6 +37,8 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
                  * But here no effect...?
                  *
                  * OHHH! If I set WS_EX_COMPOSITED on CreateWindowEx, this works!! and the above one seems unnecessary
+                 * 
+                 * WTF, if WS_EX_COMPOSITED is not set, both CreateWindow and WM_CREATE, this SetWindowPos also works perfectly?!!
                  */
                 ::SetWindowPos(hWnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
             }
@@ -171,7 +173,8 @@ int wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
         /**
          * !!!!!!!!!!!!!!! THIS !!!!!!!!!!!!!!!!!!
          */
-        WS_EX_COMPOSITED,  // Extended styles
+        // WS_EX_COMPOSITED,  // Extended styles
+        0,  // Extended styles
         wc.lpszClassName,  // Window class name
         L"Raw RGBA Image", // Window title
         // WS_POPUP,          // Window style
