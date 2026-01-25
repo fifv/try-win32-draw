@@ -4,9 +4,7 @@
 // PARTICULAR PURPOSE.
 //
 // Copyright (c) Microsoft Corporation. All rights reserved
-//
 
-// #pragma once
 
 // Modify the following defines if you have to target a platform prior to the ones specified below.
 // Refer to MSDN for the latest info on corresponding values for different platforms.
@@ -221,7 +219,7 @@ HRESULT DemoApp::Initialize() {
         wcex.cbClsExtra = 0;
         wcex.cbWndExtra = sizeof(LONG_PTR);
         wcex.hInstance = HINST_THISCOMPONENT;
-        wcex.hbrBackground = (HBRUSH)GetStockObject(HOLLOW_BRUSH);
+        wcex.hbrBackground = NULL;
         wcex.lpszMenuName = NULL;
         wcex.hCursor = LoadCursor(NULL, IDC_ARROW);
         wcex.lpszClassName = L"D2DDemoApp";
@@ -256,8 +254,6 @@ HRESULT DemoApp::Initialize() {
         hr = hwnd ? S_OK : E_FAIL;
         if (SUCCEEDED(hr)) {
             ShowWindow(hwnd, SW_SHOWNORMAL);
-
-            
             UpdateWindow(hwnd);
             
             BOOL cloak = FALSE;
@@ -491,8 +487,7 @@ HRESULT DemoApp::OnRender() {
 
         m_pRenderTarget->SetTransform(D2D1::Matrix3x2F::Identity());
 
-        // m_pRenderTarget->Clear(D2D1::ColorF(D2D1::ColorF::White));
-        m_pRenderTarget->Clear(D2D1::ColorF(D2D1::ColorF::Gray));
+        m_pRenderTarget->Clear(D2D1::ColorF(D2D1::ColorF::White));
 
         // Paint a grid background.
         m_pRenderTarget->FillRectangle(
@@ -587,44 +582,32 @@ LRESULT CALLBACK DemoApp::WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 
         if (pDemoApp) {
             switch (message) {
-                case WM_CREATE: {
-                    // Sleep(1000);
-
-
-                    return 0;
-                } break;
                 case WM_SIZE: {
                     UINT width = LOWORD(lParam);
                     UINT height = HIWORD(lParam);
                     pDemoApp->OnResize(width, height);
+                }
                     result = 0;
                     wasHandled = true;
-                } break;
+                    break;
 
                 case WM_PAINT:
                 case WM_DISPLAYCHANGE: {
-
-                    // Sleep(1000);
                     PAINTSTRUCT ps;
                     BeginPaint(hwnd, &ps);
                     pDemoApp->OnRender();
-                    // Sleep(1000);
-
                     EndPaint(hwnd, &ps);
+                }
                     result = 0;
                     wasHandled = true;
-
-                } break;
+                    break;
 
                 case WM_DESTROY: {
                     PostQuitMessage(0);
+                }
                     result = 1;
                     wasHandled = true;
-                } break;
-                    // case WM_ERASEBKGND: {
-                    //     Sleep(1000);
-                    //     return 0; // Tell Windows we've handled it (even if we do nothing)
-                    // }
+                    break;
             }
         }
 

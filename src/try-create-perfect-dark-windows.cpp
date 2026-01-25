@@ -15,6 +15,27 @@ VOID OnPaint(HDC &hdc) {
     graphics.DrawLine(&pen, 0, 0, 200, 100);
 }
 
+/**
+ * ported from wails, just works
+ * can do this before ShowWindow, which also happened eliminated the white flash
+ */
+auto centerWindow(HWND hWnd) -> void {
+    const auto currentMonitor = MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST);
+    auto info = MONITORINFO{.cbSize = sizeof(MONITORINFO)};
+    GetMonitorInfo(currentMonitor, &info);
+
+    const auto workRect = info.rcWork;
+    const auto screenMiddleW = workRect.left + (workRect.right - workRect.left) / 2;
+    const auto screenMiddleH = workRect.top + (workRect.bottom - workRect.top) / 2;
+    auto winRect = RECT{};
+    GetWindowRect(hWnd, &winRect);
+    const auto winWidth = winRect.right - winRect.left;
+    const auto winHeight = winRect.bottom - winRect.top;
+    const auto windowX = screenMiddleW - (winWidth / 2);
+    const auto windowY = screenMiddleH - (winHeight / 2);
+    SetWindowPos(hWnd, HWND_TOP, windowX, windowY, winWidth, winHeight, SWP_NOSIZE);
+}
+
 LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
     switch (message) {
         case WM_CREATE: {
@@ -37,7 +58,7 @@ LRESULT CALLBACK WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
                  * But here no effect...?
                  *
                  * OHHH! If I set WS_EX_COMPOSITED on CreateWindowEx, this works!! and the above one seems unnecessary
-                 * 
+                 *
                  * WTF, if WS_EX_COMPOSITED is not set, both CreateWindow and WM_CREATE, this SetWindowPos also works perfectly?!!
                  */
                 ::SetWindowPos(hWnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
@@ -174,7 +195,7 @@ int wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
          * !!!!!!!!!!!!!!! THIS !!!!!!!!!!!!!!!!!!
          */
         // WS_EX_COMPOSITED,  // Extended styles
-        0,  // Extended styles
+        0,                 // Extended styles
         wc.lpszClassName,  // Window class name
         L"Raw RGBA Image", // Window title
         // WS_POPUP,          // Window style
@@ -270,6 +291,7 @@ int wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
     // Sleep(1000);
     // printf("UpdateWindow\n");
     // InvalidateRect(hwnd, NULL, FALSE);
+    centerWindow(hwnd);
     ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
     {
