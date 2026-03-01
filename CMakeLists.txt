@@ -95,3 +95,23 @@ add_custom_command(TARGET try-ffmpeg POST_BUILD
     ${ffmpeg_shared_libraries}
     $<TARGET_FILE_DIR:try-ffmpeg> # Destination: directory of MyApp executable
 )
+
+
+
+add_executable(try-nvapi src/try-nvapi/try-nvapi.cpp src/try-nvapi/nvapi.cpp)
+target_compile_definitions(try-nvapi PUBLIC UNICODE)
+target_include_directories(try-nvapi PUBLIC src/try-nvapi)
+# target_link_libraries(try-nvapi PUBLIC Winmm)
+target_compile_features(try-nvapi PUBLIC cxx_std_23)
+target_precompile_headers(try-nvapi PUBLIC
+    <print>
+)
+
+add_executable(turn-off-colorful-rgb WIN32 src/try-nvapi/turn-off-colorful-rgb.cpp src/try-nvapi/nvapi.cpp)
+target_compile_definitions(turn-off-colorful-rgb PUBLIC UNICODE)
+target_include_directories(turn-off-colorful-rgb PUBLIC src/try-nvapi)
+# target_link_libraries(turn-off-colorful-rgb PUBLIC Winmm)
+target_compile_features(turn-off-colorful-rgb PUBLIC cxx_std_23)
+target_precompile_headers(turn-off-colorful-rgb PUBLIC
+    <print>
+)
